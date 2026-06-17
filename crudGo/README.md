@@ -21,6 +21,7 @@ The purpose of this project is to understand building a backend service in Go us
 * Docker & Docker Compose
 * net/http
 * database/sql
+* sqlc (type-safe SQL code generation)
 
 ---
 
@@ -42,8 +43,16 @@ crudGo/
 │
 ├── db/
 │   ├── db.go
-│   └── init.sql
+│   ├── generated/          # sqlc-generated code
+│   │   ├── db.go
+│   │   ├── models.go
+│   │   └── users.sql.go
+│   ├── migrations/
+│   │   └── 001_init.sql
+│   └── queries/
+│       └── users.sql
 │
+├── sqlc.yaml
 ├── Dockerfile
 └── docker-compose.yml
 ```
@@ -211,7 +220,7 @@ PostgreSQL Database
 * Error Handling
 * JSON Encoding/Decoding
 * HTTP Server
-* database/sql
+* database/sql + sqlc
 * Dockerizing Go Applications
 
 ---

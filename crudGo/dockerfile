@@ -1,6 +1,6 @@
-from golang:1.25
+FROM golang:1.25
 
-workdir /app
+WORKDIR /app
 
 COPY go.mod go.sum ./
 RUN go mod download

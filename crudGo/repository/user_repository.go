@@ -1,58 +1,50 @@
 package repository
 
 import (
+	"context"
+	db "crudgo/db/generated"
 	"crudgo/models"
-	"database/sql"
 )
 
 type UserRepository struct {
-	DB *sql.DB
+	Queries *db.Queries
 }
 
-func (r *UserRepository) Create(user models.User) error {
-	_, err := r.DB.Exec(
-		"INSERT INTO users(name,email) VALUES($1,$2)",
-		user.Name,
-		user.Email,
-	)
-
-	return err
-}
-
-func (r *UserRepository) GetUsers() ([]models.User, error) {
-	rows, err := r.DB.Query(
-		"SELECT * from users",
-	)
-	if err != nil {
-		return []models.User{}, err
-	}
-	var results []models.User
-	for rows.Next() {
-		var user models.User
-		rows.Scan(
-			&user.ID,
-			&user.Name,
-			&user.Email,
-		)
-		results = append(results, user)
-	}
-	return results, nil
-}
-
-func (r *UserRepository) Update(user models.User) error {
-	_, err := r.DB.Exec(
-		"UPDATE users SET name=$1, email=$2 WHERE id=$3",
-		user.Name,
-		user.Email,
-		user.ID,
+func (r *UserRepository) Create(user db.User) error {
+	_, err := r.Queries.CreateUser(
+		context.Background(),
+		db.CreateUserParams{
+			Name:  user.Name,
+			Email: user.Email,
+		},
 	)
 	return err
 }
 
-func (r *UserRepository) Delete(user models.User) error {
-	_, err := r.DB.Exec(
-		"DELETE FROM users WHERE id=$1",
-		user.ID,
+func (r *UserRepository) GetUsers() ([]db.User, error) {
+	return r.Queries.ListUsers(context.Background())
+}
+
+func (r *UserRepository) GetUserByID(id int) (db.User, error) {
+	return r.Queries.GetUserByID(context.Background(), int32(id))
+}
+
+func (r *UserRepository) Update(user models.User) (db.User, error) {
+	updatedUser, err := r.Queries.UpdateUser(
+		context.Background(),
+		db.UpdateUserParams{
+			ID:    int32(user.ID),
+			Name:  user.Name,
+			Email: user.Email,
+		},
+	)
+	return updatedUser, err
+}
+
+func (r *UserRepository) Delete(id int) error {
+	err := r.Queries.DeleteUser(
+		context.Background(),
+		int32(id),
 	)
 	return err
 }
